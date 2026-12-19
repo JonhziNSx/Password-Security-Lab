@@ -1,123 +1,127 @@
+
 # Auditoria de Segurança de Senhas com Kali Linux e Medusa
 
 ## Sobre o projeto
 
-Projeto desenvolvido para o desafio da DIO, com o objetivo de estudar técnicas de auditoria de senhas em ambiente controlado.
+Este projeto foi desenvolvido como parte de um desafio da DIO. O objetivo foi montar um laboratório para testar técnicas de auditoria de senhas e entender como funcionam as tentativas de acesso a serviços.
 
-Foram utilizados Kali Linux, Medusa, Metasploitable 2 e DVWA.
+Utilizei Kali Linux, Metasploitable 2, DVWA e a ferramenta Medusa. Todos os testes foram realizados em um ambiente virtual isolado.
 
-## Ambiente de laboratório
+## Ambiente utilizado
 
 - VirtualBox
 - Kali Linux: 192.168.56.10
 - Metasploitable 2: 192.168.56.20
 - Rede interna: LAB-CYBER
-- Medusa: versão 2.3
-- Nmap para reconhecimento
+- Medusa 2.3
+- Nmap
+- enum4linux
+- smbclient
 
-## Reconhecimento
+## Reconhecimento com Nmap
+
+Comecei identificando os serviços disponíveis na máquina Metasploitable 2.
 
 Comando utilizado:
 
-\`\`\`bash
+```bash
 nmap -sV -p 21,80,139,445 192.168.56.20
-\`\`\`
+```
 
-Serviços identificados:
-- FTP: porta 21 (vsftpd 2.3.4)
-- HTTP: porta 80 (Apache)
-- SMB: portas 139 e 445 (Samba)
+Foram encontrados os seguintes serviços:
 
-### Captura de tela
+- FTP na porta 21, utilizando vsftpd 2.3.4
+- HTTP na porta 80, utilizando Apache
+- SMB nas portas 139 e 445, utilizando Samba
+
+### Resultado do Nmap
 
 ![Resultado do reconhecimento com Nmap](images/nmap-reconhecimento.png)
 
-## 1. Auditoria FTP
+## 1. Teste de autenticação FTP
 
-Foi criado o usuário de laboratório `labftp` e utilizada uma wordlist simples.
+Para o primeiro teste, criei um usuário chamado `labftp` na máquina de laboratório e preparei uma pequena lista de senhas.
+
+Utilizei o comando:
+
+```bash
+medusa -h 192.168.56.20 -u labftp -P ftp-wordlist.txt -M ftp -t 1
+```
+
+A Medusa encontrou uma combinação válida de usuário e senha. Depois, fiz um teste manual para confirmar que o acesso funcionava.
+
+As anotações estão no arquivo `ftp-anotacoes.txt`.
+
+## 2. Teste no DVWA
+
+Acessei o DVWA para analisar o formulário de login do módulo Brute Force.
+
+O ambiente estava configurado com nível de segurança Low. Consegui validar manualmente as credenciais de teste `admin/password`.
+
+Também analisei os campos enviados pelo formulário e o funcionamento da sessão.
+
+Não consegui concluir a automação do teste com a Medusa, pois o acesso ao formulário dependia de uma sessão autenticada. A tentativa feita com curl foi redirecionada para a página de login.
+
+Por isso, documentei essa etapa com os testes manuais e a análise realizada.
+
+Mais detalhes estão em `dvwa-anotacoes.txt`.
+
+## 3. Testes no SMB
+
+Comecei utilizando o enum4linux para identificar usuários disponíveis no servidor.
 
 Comando:
 
-\`\`\`bash
-medusa -h 192.168.56.20 -u labftp -P ftp-wordlist.txt -M ftp -t 1
-\`\`\`
-
-Resultado: a Medusa identificou uma combinação válida de usuário e senha. O acesso também foi validado manualmente.
-
-Detalhes: `ftp-anotacoes.txt`.
-
-## 2. Auditoria Web - DVWA
-
-Configuração:
-- Nível de segurança: Low
-- Módulo: Brute Force
-- Método HTTP: GET
-- Campos: username, password e Login
-
-As credenciais `admin/password` foram validadas manualmente.
-
-Foi analisada a necessidade de uma sessão autenticada para acessar o formulário. A tentativa independente com curl foi redirecionada para a página de login.
-
-**Limitação:** a automação do formulário com Medusa não foi concluída. O cenário foi documentado com base na análise do formulário e na validação manual.
-
-Detalhes: `dvwa-anotacoes.txt`.
-
-## 3. Auditoria SMB
-
-Enumeração de usuários:
-
-\`\`\`bash
+```bash
 enum4linux -U 192.168.56.20
-\`\`\`
+```
 
 Foram identificadas 34 contas sem autenticação.
 
-Enumeração de compartilhamentos:
+Depois, utilizei o smbclient para listar os compartilhamentos disponíveis:
 
-\`\`\`bash
+```bash
 smbclient -L //192.168.56.20 -U msfadmin
-\`\`\`
+```
 
-Compartilhamentos identificados:
-- print$
-- tmp
-- opt
-- IPC$
-- ADMIN$
-- msfadmin
+Foram encontrados os compartilhamentos print$, tmp, opt, IPC$, ADMIN$ e msfadmin.
 
 ### Password Spraying
 
-Foram criadas duas contas de teste: `labsmb1` e `labsmb2`.
+Para testar o Password Spraying, criei duas contas específicas para o laboratório:
 
-Comando utilizado:
+- labsmb1
+- labsmb2
 
-\`\`\`bash
+As duas contas foram configuradas com a mesma senha de teste.
+
+Em seguida, executei:
+
+```bash
 medusa -h 192.168.56.20 -U smb-users.txt -P smb-passwords.txt -M smbnt -t 1
-\`\`\`
+```
 
-Resultado: autenticação bem-sucedida nas duas contas de laboratório.
+A Medusa identificou acesso válido nas duas contas.
 
-Detalhes: `smb-anotacoes.txt`.
+A senha utilizada foi omitida do arquivo público por segurança. As anotações estão em `smb-anotacoes.txt`.
 
-## Medidas de mitigação
+## O que aprendi
 
-- Utilizar senhas fortes, exclusivas e não reutilizadas.
-- Implementar autenticação multifator.
-- Limitar tentativas de autenticação.
-- Monitorar falhas de login.
-- Desabilitar enumeração anônima desnecessária.
-- Restringir portas SMB por firewall.
-- Desabilitar SMBv1.
-- Manter sistemas e serviços atualizados.
-- Aplicar o princípio do menor privilégio.
+Durante o projeto, pratiquei o reconhecimento de serviços com Nmap, a enumeração de usuários com enum4linux e os testes de autenticação utilizando Medusa.
 
-## Aprendizados
+Também entendi melhor a diferença entre brute force e Password Spraying e como o gerenciamento de sessões pode influenciar os testes em aplicações web.
 
-O projeto permitiu praticar reconhecimento de serviços com Nmap, auditoria de autenticação com Medusa, enumeração de usuários e Password Spraying.
+## Como evitar esse tipo de ataque
 
-Também demonstrou a importância do gerenciamento de sessões em aplicações web e das medidas preventivas contra tentativas automatizadas.
+- Utilizar senhas fortes e diferentes para cada serviço.
+- Ativar autenticação em dois fatores sempre que possível.
+- Limitar tentativas de login.
+- Monitorar tentativas de acesso que falharam.
+- Desabilitar recursos de enumeração desnecessários.
+- Restringir o acesso às portas SMB.
+- Manter os sistemas e serviços atualizados.
+- Conceder somente as permissões necessárias para cada usuário.
 
-## Aviso
+## Observação
 
-Projeto exclusivamente educacional, realizado em ambiente virtual isolado e autorizado. Não utilize essas técnicas contra sistemas sem autorização.
+Este projeto foi realizado exclusivamente para fins de estudo, em um ambiente virtual isolado. Os testes não devem ser realizados em sistemas de terceiros sem autorização.
