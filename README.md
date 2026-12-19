@@ -28,6 +28,10 @@ Serviços identificados:
 - HTTP: porta 80 (Apache)
 - SMB: portas 139 e 445 (Samba)
 
+### Captura de tela
+
+![Resultado do reconhecimento com Nmap](images/nmap-reconhecimento.png)
+
 ## 1. Auditoria FTP
 
 Foi criado o usuário de laboratório `labftp` e utilizada uma wordlist simples.
