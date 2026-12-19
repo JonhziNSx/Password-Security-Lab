@@ -1,0 +1,38 @@
+AUDITORIA WEB - DVWA
+
+Alvo: 192.168.56.20
+Aplicação: DVWA
+Nível de segurança: Low
+Módulo: Brute Force
+
+Método HTTP: GET
+Campo de usuário: username
+Campo de senha: password
+Campo de envio: Login
+
+Mensagem de falha:
+Username and/or password incorrect.
+
+Credenciais válidas verificadas manualmente:
+admin / password
+
+Sessão:
+PHPSESSID
+
+Cookie de segurança:
+security=low
+
+
+### Validação da sessão HTTP
+
+Foi realizada uma tentativa de acesso ao módulo Brute Force do DVWA utilizando `curl` e um arquivo local de cookies.
+
+**Resultado observado:**
+- Código HTTP final: 200.
+- URL final: `/dvwa/login.php`.
+- A sessão independente não estava autenticada.
+- O acesso ao módulo Brute Force foi redirecionado para a página de login.
+
+**Conclusão técnica:**
+
+O DVWA exige uma sessão autenticada para acessar o módulo Brute Force. A simples criação de um arquivo de cookies não garante autenticação. É necessário preservar uma sessão válida para que ferramentas automatizadas consigam testar o formulário corretamente.

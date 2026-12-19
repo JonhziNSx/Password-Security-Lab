@@ -1,0 +1,34 @@
+AUDITORIA FTP - METASPLOITABLE 2
+
+Alvo: 192.168.56.20
+Serviço: FTP
+Porta: 21
+Versão identificada: vsftpd 2.3.4
+Ferramenta: Medusa 2.3
+
+Reconhecimento:
+Comando:
+nmap -sV -p 21,80,139,445 192.168.56.20
+
+Resultado:
+Serviço FTP identificado na porta 21.
+
+Validação manual:
+Foi criado o usuário de laboratório labftp.
+A autenticação FTP foi validada manualmente.
+
+Wordlist utilizada:
+ftp-wordlist.txt
+
+Comando Medusa:
+medusa -h 192.168.56.20 -u labftp -P ftp-wordlist.txt -M ftp -t 1
+
+Resultado:
+A Medusa identificou uma combinação válida para a conta labftp.
+
+Conclusão:
+O teste demonstrou como uma wordlist simples pode identificar
+credenciais fracas em um serviço FTP.
+
+Observação:
+O teste foi realizado exclusivamente no ambiente de laboratório.
