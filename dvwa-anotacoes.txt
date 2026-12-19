@@ -1,38 +1,44 @@
-AUDITORIA WEB - DVWA
+
+Análise do formulário de login - DVWA
 
 Alvo: 192.168.56.20
 Aplicação: DVWA
-Nível de segurança: Low
 Módulo: Brute Force
+Nível de segurança: Low
+
+Funcionamento do formulário
+
+Durante a análise, identifiquei as seguintes informações:
 
 Método HTTP: GET
 Campo de usuário: username
 Campo de senha: password
 Campo de envio: Login
 
-Mensagem de falha:
+Mensagem exibida quando o login falha:
 Username and/or password incorrect.
 
-Credenciais válidas verificadas manualmente:
-admin / password
+Teste manual
 
-Sessão:
-PHPSESSID
+Acessei o DVWA e testei as credenciais admin/password. O login funcionou e confirmou que as credenciais eram válidas.
 
-Cookie de segurança:
-security=low
+Análise da sessão
 
+Cookie de sessão: PHPSESSID
+Cookie de segurança: security=low
 
-### Validação da sessão HTTP
+Também tentei acessar o módulo utilizando curl e um arquivo local de cookies.
 
-Foi realizada uma tentativa de acesso ao módulo Brute Force do DVWA utilizando `curl` e um arquivo local de cookies.
-
-**Resultado observado:**
+Resultado:
 - Código HTTP final: 200.
-- URL final: `/dvwa/login.php`.
-- A sessão independente não estava autenticada.
+- URL final: /dvwa/login.php.
+- A sessão utilizada não estava autenticada.
 - O acesso ao módulo Brute Force foi redirecionado para a página de login.
 
-**Conclusão técnica:**
+Conclusão
 
-O DVWA exige uma sessão autenticada para acessar o módulo Brute Force. A simples criação de um arquivo de cookies não garante autenticação. É necessário preservar uma sessão válida para que ferramentas automatizadas consigam testar o formulário corretamente.
+Não consegui concluir o teste automatizado com a Medusa porque a aplicação exigia uma sessão autenticada para acessar o módulo Brute Force.
+
+A análise mostrou que não basta criar um arquivo de cookies. É necessário utilizar uma sessão válida para manter o acesso à aplicação durante os testes.
+
+O teste foi realizado exclusivamente no ambiente de laboratório.
